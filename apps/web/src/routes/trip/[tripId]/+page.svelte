@@ -1,0 +1,132 @@
+<script lang="ts">
+  import { goto } from "$app/navigation";
+  import { onMount } from "svelte";
+  import { page } from "$app/stores";
+  import DayCard from "$lib/components/Itinerary/DayCard.svelte";
+  import ThemeToggle from "$lib/components/ThemeToggle.svelte";
+  import Button from "$lib/components/ui/Button.svelte";
+
+  let trip: any = null;
+  let loading = true;
+
+  onMount(async () => {
+    const tripId = $page.params.tripId;
+
+    const res = await fetch(`/api/trips/${tripId}`);
+    if (res.ok) {
+      trip = await res.json();
+    }
+
+    loading = false;
+  });
+</script>
+
+<div
+  class="min-h-screen bg-gray-50 dark:bg-gray-900 transition-colors duration-500 flex flex-col"
+>
+  <header
+    class="flex justify-between items-center bg-white/80 dark:bg-black/50 backdrop-blur-md p-4 sticky top-0 z-20 border-b border-gray-100 dark:border-white/10"
+  >
+    <div
+      class="text-xl font-display font-bold text-gray-900 dark:text-white cursor-pointer"
+      on:click={() => goto("/")}
+    >
+      ViVi
+    </div>
+    <div class="flex items-center gap-4">
+      <Button
+        variant="secondary"
+        className="!py-2 !px-4 text-sm"
+        on:click={() => goto("/plan")}>New Trip</Button
+      >
+      <ThemeToggle />
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-4xl mx-auto w-full p-4 md:p-8">
+    {#if loading}
+      <div class="flex flex-col items-center justify-center py-20 space-y-4">
+        <div
+          class="w-12 h-12 border-4 border-blue-200 dark:border-blue-900 border-t-blue-600 dark:border-t-blue-400 rounded-full animate-spin"
+        ></div>
+        <p class="text-gray-500 dark:text-gray-400 font-medium">
+          Loading itinerary...
+        </p>
+      </div>
+    {:else if !trip}
+      <div class="text-center py-20 glass-card rounded-3xl p-12">
+        <div class="text-6xl mb-6">🏝️</div>
+        <h2
+          class="text-3xl font-display font-bold text-gray-900 dark:text-white mb-2"
+        >
+          Trip not found
+        </h2>
+        <p class="text-gray-500 dark:text-gray-400 mb-8">
+          It seems this itinerary has flown away.
+        </p>
+        <Button on:click={() => goto("/plan")}>Plan a new trip</Button>
+      </div>
+    {:else}
+      <!-- Trip Header -->
+      <div class="mb-12 text-center relative">
+        <div
+          class="absolute inset-0 bg-blue-500/5 dark:bg-blue-500/10 blur-[100px] z-0 rounded-full"
+        ></div>
+        <div class="relative z-10">
+          <span
+            class="inline-block px-4 py-1.5 rounded-full bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 text-sm font-semibold tracking-wide uppercase mb-4"
+          >
+            {trip.input.numberOfPeople} Traveler{trip.input.numberOfPeople > 1
+              ? "s"
+              : ""} • {trip.input.pace} Pace
+          </span>
+          <h1
+            class="text-5xl md:text-6xl font-display font-bold mb-6 text-gray-900 dark:text-white tracking-tight"
+          >
+            {trip.input.destination.city || trip.input.destination}
+          </h1>
+
+          <div
+            class="flex flex-wrap justify-center gap-4 md:gap-8 text-gray-600 dark:text-gray-300 font-medium"
+          >
+            <div
+              class="flex items-center gap-2 bg-white dark:bg-white/10 px-4 py-2 rounded-full shadow-sm border border-gray-100 dark:border-white/5"
+            >
+              <span>🗓️</span>
+              <span
+                >{new Date(trip.input.startDate).toLocaleDateString()} - {new Date(
+                  trip.input.endDate,
+                ).toLocaleDateString()}</span
+              >
+            </div>
+            <div
+              class="flex items-center gap-2 bg-white dark:bg-white/10 px-4 py-2 rounded-full shadow-sm border border-gray-100 dark:border-white/5"
+            >
+              <span>💰</span>
+              <span
+                >Budget: {trip.itinerary?.totalBudget}
+                {trip.itinerary?.currency}</span
+              >
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Itinerary Timeline -->
+      {#if trip.itinerary && trip.itinerary.days}
+        <div class="space-y-8 relative">
+          <!-- Timeline Vertical Line -->
+          <div
+            class="absolute left-8 lg:left-1/2 top-4 bottom-4 w-0.5 bg-gray-200 dark:bg-gray-800 hidden lg:block"
+          ></div>
+
+          {#each trip.itinerary.days as day, i}
+            <div class="relative">
+              <DayCard {day} />
+            </div>
+          {/each}
+        </div>
+      {/if}
+    {/if}
+  </main>
+</div>

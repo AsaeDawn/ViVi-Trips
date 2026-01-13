@@ -1,1 +1,95 @@
 @import "tailwindcss";
+@variant dark (&:where(.dark, .dark *));
+
+:root {
+    --font-display: 'Playfair Display', serif;
+    --font-body: 'Inter', sans-serif;
+
+    /* Vibrant Colors - HSL */
+    --color-primary: 221 83% 53%;
+    /* Blue-600 */
+    --color-secondary: 262 83% 58%;
+    /* Purple-600 */
+    --color-accent: 32 95% 60%;
+    /* Orange-500 */
+
+    --bg-light: 210 40% 98%;
+    --bg-dark: 222 47% 11%;
+
+    --text-light: 222 47% 15%;
+    --text-dark: 210 40% 98%;
+}
+
+html.dark {
+    color-scheme: dark;
+}
+
+body {
+    font-family: var(--font-body);
+    /* cleaner, slightly vibrant light mode */
+    background: linear-gradient(to bottom, #ffffff, #f0f7ff);
+    color: hsl(var(--text-light));
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    transition: background-color 0.5s ease, color 0.5s ease;
+    min-height: 100vh;
+}
+
+html.dark body {
+    background: linear-gradient(to bottom right, #0f172a, #1e1b4b);
+    color: hsl(var(--text-dark));
+}
+
+h1,
+h2,
+h3,
+h4,
+.font-display {
+    font-family: var(--font-display);
+}
+
+.glass-card {
+    /* More opaque white for better contrast in light mode */
+    background: rgba(255, 255, 255, 0.9);
+    backdrop-filter: blur(16px);
+    border: 1px solid rgba(226, 232, 240, 0.8);
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 10px 15px -3px rgba(0, 0, 0, 0.05);
+}
+
+html.dark .glass-card {
+    background: rgba(15, 23, 42, 0.6);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, hsl(var(--color-primary)), hsl(var(--color-secondary)));
+    color: white;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    border: none;
+}
+
+.btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px -4px rgba(37, 99, 235, 0.5);
+}
+
+.btn-secondary {
+    background: white;
+    color: hsl(var(--text-light));
+    border: 1px solid #e5e7eb;
+}
+
+html.dark .btn-secondary {
+    background: rgba(255, 255, 255, 0.05);
+    color: hsl(var(--text-dark));
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.btn-secondary:hover {
+    background: #f9fafb;
+}
+
+html.dark .btn-secondary:hover {
+    background: rgba(255, 255, 255, 0.1);
+}

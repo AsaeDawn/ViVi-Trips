@@ -1,47 +1,46 @@
-/*
 
-Purpose:
+import type { TripCreationInput } from '$lib/types';
 
-Convert user intent into clear instructions for the AI.
+export function buildItineraryPrompt(input: TripCreationInput): string {
+  return `
+You are a professional travel planner creating realistic itineraries.
 
+Trip Details:
+- Destination: ${input.destination.city || input.destination}, ${input.destination.country || ''}
+- Dates: ${input.startDate} to ${input.endDate}
+- Budget: ${input.budget} (${input.currency})
+- Pace: ${input.pace || 'Moderate'}
+- Travelers: ${input.numberOfPeople || 1}
+- Interests: ${input.activities ? input.activities.join(', ') : 'General sightseeing'}
 
-Responsibilities:
-Input: TripCreationInput
-Output: string prompt
-No API calls
-No OpenAI logic
+Constraints:
+1. Stay within the total budget of ${input.budget} ${input.currency}.
+2. Return a detailed day-by-day itinerary.
+3. Balance activities based on the user's pace.
+4. Provide estimated costs for each activity.
 
-This function should:
+Response Format:
+You MUST return strict JSON only. Do not add any markdown formatting or explanations outside the JSON.
+The JSON must match this structure:
 
-Inject constraints:
-number of days
-total budget
-currency
-number of people
-
-Force structure:
-day-by-day
-activities with costs
-
-Explicitly say:
-“Return valid JSON only”
-“Match this schema”
-
-This file becomes the heart of your product.
-*/
-
-export function buildItineraryPrompt(
-  input: TripCreationInput
-): string
-// You are a professional travel planner creating realistic itineraries.
-// Destination: Kyoto, Japan
-// Dates: 2026-03-10 to 2026-03-14 (5 days)
-// People: 2
-// Total Budget: 120000 JPY
-// Rules:
-// - Stay within total budget
-// - Costs are per person
-// - Each day must have 3–6 activities
-// - Balance sightseeing and rest
-// Return ONLY valid JSON in this format:
-// { ...schema pasted here... }
+{
+  "destination": { "city": "...", "country": "..." },
+  "currency": "${input.currency}",
+  "totalBudget": 0,
+  "days": [
+    {
+      "dayNumber": 1,
+      "summary": "Brief summary of the day",
+      "dailyBudget": 0,
+      "activities": [
+        {
+          "title": "Activity Name",
+          "category": "food|sightseeing|travel|experience|shopping",
+          "estimatedCost": 0
+        }
+      ]
+    }
+  ]
+}
+`;
+}
