@@ -6,12 +6,15 @@
   import ThemeToggle from "$lib/components/ThemeToggle.svelte";
   import Button from "$lib/components/ui/Button.svelte";
 
-  let trip: any = null;
+  import type { Trip } from "$lib/types";
+
+  let trip: Trip | null = null;
   let loading = true;
 
   onMount(async () => {
     const tripId = $page.params.tripId;
 
+    // Fetch the full trip details including the generated itinerary
     const res = await fetch(`/api/trips/${tripId}`);
     if (res.ok) {
       trip = await res.json();
@@ -19,6 +22,17 @@
 
     loading = false;
   });
+
+  function formatDate(dateStr: string) {
+    if (!dateStr) return "TBD";
+    const date = new Date(dateStr);
+    if (isNaN(date.getTime())) return dateStr; // fallback to string if invalid
+    return date.toLocaleDateString(undefined, {
+      year: "numeric",
+      month: "short",
+      day: "numeric",
+    });
+  }
 </script>
 
 <div
@@ -27,16 +41,16 @@
   <header
     class="flex justify-between items-center bg-white/80 dark:bg-black/50 backdrop-blur-md p-4 sticky top-0 z-20 border-b border-gray-100 dark:border-white/10"
   >
-    <div
-      class="text-xl font-display font-bold text-gray-900 dark:text-white cursor-pointer"
+    <button
+      class="text-xl font-display font-bold text-gray-900 dark:text-white cursor-pointer bg-transparent border-none p-0"
       on:click={() => goto("/")}
     >
-      ViVi
-    </div>
+      ViVi Trips
+    </button>
     <div class="flex items-center gap-4">
       <Button
         variant="secondary"
-        className="!py-2 !px-4 text-sm"
+        className="py-2! px-4! text-sm"
         on:click={() => goto("/plan")}>New Trip</Button
       >
       <ThemeToggle />
@@ -81,7 +95,7 @@
               : ""} • {trip.input.pace} Pace
           </span>
           <h1
-            class="text-5xl md:text-6xl font-display font-bold mb-6 text-gray-900 dark:text-white tracking-tight"
+            class="text-3xl md:text-6xl font-display font-bold mb-6 text-gray-900 dark:text-white tracking-tight"
           >
             {trip.input.destination.city || trip.input.destination}
           </h1>
@@ -94,9 +108,9 @@
             >
               <span>🗓️</span>
               <span
-                >{new Date(trip.input.startDate).toLocaleDateString()} - {new Date(
+                >{formatDate(trip.input.startDate)} - {formatDate(
                   trip.input.endDate,
-                ).toLocaleDateString()}</span
+                )}</span
               >
             </div>
             <div
@@ -117,7 +131,7 @@
         <div class="space-y-8 relative">
           <!-- Timeline Vertical Line -->
           <div
-            class="absolute left-8 lg:left-1/2 top-4 bottom-4 w-0.5 bg-gray-200 dark:bg-gray-800 hidden lg:block"
+            class="absolute left-0 lg:left-1/2 top-4 bottom-4 w-0.5 bg-gray-200 dark:bg-gray-800"
           ></div>
 
           {#each trip.itinerary.days as day, i}

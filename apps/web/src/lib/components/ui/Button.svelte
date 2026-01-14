@@ -19,6 +19,7 @@
     {type}
     {disabled}
     on:click
+    on:mouseenter
     class="{baseClass} {variants[variant]} {className}"
 >
     <slot />

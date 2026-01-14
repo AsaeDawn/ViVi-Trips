@@ -5,13 +5,19 @@ import { GOOGLE_API_KEY } from '$env/static/private';
 const genAI = new GoogleGenerativeAI(GOOGLE_API_KEY);
 const model = genAI.getGenerativeModel({ model: 'gemini-flash-latest' });
 
+/**
+ * Generates a travel itinerary using Google's Generative AI.
+ * @param prompt - The structured prompt containing trip details.
+ * @returns A promise that resolves to the parsed JSON itinerary.
+ * @throws Will throw an error if the AI response cannot be parsed as JSON.
+ */
 export async function generateItinerary(prompt: string) {
     const result = await model.generateContent(prompt);
     const response = await result.response;
     const text = response.text();
 
     try {
-        // Improved JSON extraction to handle potential preamble text
+        // Extract JSON from potential markdown code blocks or preamble
         const firstBrace = text.indexOf('{');
         const lastBrace = text.lastIndexOf('}');
 

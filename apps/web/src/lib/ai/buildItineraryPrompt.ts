@@ -1,6 +1,11 @@
 
 import type { TripCreationInput } from '$lib/types';
 
+/**
+ * Constructs a structured prompt for the AI to generate a travel itinerary.
+ * @param input - The user's trip preferences and constraints.
+ * @returns A string prompt tailored for the AI model.
+ */
 export function buildItineraryPrompt(input: TripCreationInput): string {
   return `
 You are a professional travel planner creating realistic itineraries.
@@ -8,13 +13,13 @@ You are a professional travel planner creating realistic itineraries.
 Trip Details:
 - Destination: ${input.destination.city || input.destination}, ${input.destination.country || ''}
 - Dates: ${input.startDate} to ${input.endDate}
-- Budget: ${input.budget} (${input.currency})
+- Daily Budget: ${input.budget} ${input.currency}
 - Pace: ${input.pace || 'Moderate'}
 - Travelers: ${input.numberOfPeople || 1}
 - Interests: ${input.activities ? input.activities.join(', ') : 'General sightseeing'}
 
 Constraints:
-1. Stay within the total budget of ${input.budget} ${input.currency}.
+1. Stay within the daily budget of ${input.budget} ${input.currency} per person.
 2. Return a detailed day-by-day itinerary.
 3. Balance activities based on the user's pace.
 4. Provide estimated costs for each activity.

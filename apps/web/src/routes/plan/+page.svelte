@@ -7,11 +7,11 @@
   import DateField from "$lib/components/form/DateField.svelte";
   import ToggleGroup from "$lib/components/form/ToggleGroup.svelte";
 
-  // step control
+  // --- State ---
   let step = 0;
-  const totalSteps = 6;
+  const TOTAL_STEPS = 6;
 
-  // form state
+  // Trip Data
   let destination = "";
   let travelStart = "";
   let travelEnd = "";
@@ -19,6 +19,24 @@
   let budget = "";
   let pace = "";
   let numberOfPeople = 1;
+  let dateError = "";
+
+  // --- Validation ---
+  $: {
+    dateError = "";
+    if (travelStart && travelEnd) {
+      const start = new Date(travelStart);
+      const end = new Date(travelEnd);
+      const diffTime = Math.abs(end.getTime() - start.getTime());
+      const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+
+      if (end < start) {
+        dateError = "End date cannot be before start date.";
+      } else if (diffDays > 7) {
+        dateError = "Trip cannot be longer than 7 days.";
+      }
+    }
+  }
 
   function next() {
     step += 1;
@@ -28,7 +46,8 @@
     if (step > 0) step -= 1;
   }
 
-  const activityOptions = [
+  // --- Options Constants ---
+  const ACTIVITY_OPTIONS = [
     { value: "food", label: "🍔 Food" },
     { value: "nature", label: "🌿 Nature" },
     { value: "culture", label: "🏛️ Culture" },
@@ -36,13 +55,13 @@
     { value: "nightlife", label: "🌃 Nightlife" },
   ];
 
-  const budgetOptions = [
-    { value: "low", label: "💸 Budget" },
-    { value: "medium", label: "💰 Comfort" },
-    { value: "high", label: "🤑 Luxury" },
+  const BUDGET_OPTIONS = [
+    { value: "50-100", label: "💸 Budget ($50-100)" },
+    { value: "100-200", label: "💰 Comfort ($100-200)" },
+    { value: "250+", label: "🤑 Luxury ($250+)" },
   ];
 
-  const paceOptions = [
+  const PACE_OPTIONS = [
     { value: "relaxed", label: "🧘 Relaxed" },
     { value: "moderate", label: "🚶 Moderate" },
     { value: "fast", label: "🏃 Fast" },
@@ -51,10 +70,11 @@
   async function submitPlan() {
     const payload = {
       destination,
-      travelStart,
-      travelEnd,
+      startDate: travelStart,
+      endDate: travelEnd,
       activities,
       budget,
+      currency: "USD",
       pace,
       numberOfPeople,
     };
@@ -78,12 +98,13 @@
   class="min-h-screen bg-gray-50 dark:bg-gray-900 transition-colors duration-500 flex flex-col"
 >
   <header class="p-6 flex justify-between items-center">
-    <div
-      class="text-xl font-display font-bold text-gray-900 dark:text-white cursor-pointer"
+    <button
+      class="text-xl font-display font-bold text-gray-900 dark:text-white cursor-pointer bg-transparent border-none p-0"
       on:click={() => goto("/")}
+      on:keydown={(e) => e.key === "Enter" && goto("/")}
     >
-      ViVi
-    </div>
+      ViVi Trips
+    </button>
     <ThemeToggle />
   </header>
 
@@ -93,21 +114,21 @@
         <div
           class="flex justify-between text-sm font-medium text-gray-500 dark:text-gray-400 mb-2"
         >
-          <span>Step {step + 1} of {totalSteps}</span>
-          <span>{Math.round(((step + 1) / totalSteps) * 100)}%</span>
+          <span>Step {step + 1} of {TOTAL_STEPS}</span>
+          <span>{Math.round(((step + 1) / TOTAL_STEPS) * 100)}%</span>
         </div>
         <div
           class="h-2 bg-gray-200 dark:bg-gray-700 rounded-full overflow-hidden"
         >
           <div
             class="h-full bg-blue-600 dark:bg-blue-500 transition-all duration-500 ease-out"
-            style="width: {((step + 1) / totalSteps) * 100}%"
+            style="width: {((step + 1) / TOTAL_STEPS) * 100}%"
           ></div>
         </div>
       </div>
 
       <div
-        class="glass-card p-8 md:p-10 rounded-3xl shadow-xl min-h-[400px] flex flex-col justify-center border border-white/50 dark:border-white/5"
+        class="glass-card p-6 md:p-10 rounded-3xl shadow-xl min-h-[400px] flex flex-col justify-center border border-white/50 dark:border-white/5"
       >
         {#key step}
           <div
@@ -135,6 +156,7 @@
               <DateField
                 label="When does the adventure begin?"
                 bind:value={travelStart}
+                min={new Date().toISOString().split("T")[0]}
               />
             {:else if step === 2}
               <h2
@@ -142,7 +164,19 @@
               >
                 End Date 🏁
               </h2>
-              <DateField label="When do you return?" bind:value={travelEnd} />
+              <DateField
+                label="When do you return?"
+                bind:value={travelEnd}
+                min={travelStart}
+                startDate={travelStart}
+              />
+              {#if dateError}
+                <p
+                  class="text-red-500 text-sm mt-2 font-medium bg-red-50 dark:bg-red-900/20 p-3 rounded-lg border border-red-200 dark:border-red-900/50"
+                >
+                  ⚠️ {dateError}
+                </p>
+              {/if}
             {:else if step === 3}
               <h2
                 class="text-3xl font-display font-bold text-gray-900 dark:text-white"
@@ -151,7 +185,7 @@
               </h2>
               <ToggleGroup
                 label="Select what you enjoy"
-                options={activityOptions}
+                options={ACTIVITY_OPTIONS}
                 bind:value={activities}
               />
             {:else if step === 4}
@@ -163,7 +197,7 @@
               <ToggleGroup
                 label="Your preferred spending range"
                 type="radio"
-                options={budgetOptions}
+                options={BUDGET_OPTIONS}
                 bind:value={budget}
               />
             {:else if step === 5}
@@ -175,7 +209,7 @@
               <ToggleGroup
                 label="How busy should the days be?"
                 type="radio"
-                options={paceOptions}
+                options={PACE_OPTIONS}
                 bind:value={pace}
               />
             {/if}
@@ -187,12 +221,12 @@
                 <div></div>
               {/if}
 
-              {#if step < totalSteps - 1}
+              {#if step < TOTAL_STEPS - 1}
                 <Button
                   on:click={next}
                   disabled={(step === 0 && !destination) ||
                     (step === 1 && !travelStart) ||
-                    (step === 2 && !travelEnd) ||
+                    (step === 2 && (!travelEnd || !!dateError)) ||
                     (step === 3 && activities.length === 0) ||
                     (step === 4 && !budget)}>Next</Button
                 >

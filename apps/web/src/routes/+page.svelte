@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { goto } from "$app/navigation";
+  import { goto, preloadData } from "$app/navigation";
   import ThemeToggle from "$lib/components/ThemeToggle.svelte";
   import Button from "$lib/components/ui/Button.svelte";
 </script>
@@ -25,16 +25,16 @@
   </header>
 
   <main
-    class="text-center max-w-2xl mx-auto glass-card p-12 rounded-3xl border border-white/50 dark:border-white/5 shadow-2xl relative z-10"
+    class="text-center max-w-2xl glass-card p-8 md:p-12 rounded-3xl border border-white/50 dark:border-white/5 shadow-2xl relative z-10 mx-4 md:mx-auto"
   >
     <h1
-      class="text-5xl md:text-7xl font-bold mb-6 bg-clip-text text-transparent bg-gradient-to-r from-blue-600 to-purple-600 dark:from-blue-400 dark:to-purple-400 font-display"
+      class="text-4xl md:text-7xl font-bold mb-6 bg-clip-text text-transparent bg-gradient-to-r from-blue-600 to-purple-600 dark:from-blue-400 dark:to-purple-400 font-display"
     >
       ViVi Trips
     </h1>
 
     <p
-      class="text-xl md:text-2xl text-gray-700 dark:text-gray-300 mb-8 leading-relaxed font-light"
+      class="text-lg md:text-2xl text-gray-700 dark:text-gray-300 mb-8 leading-relaxed font-light"
     >
       Experience the world with <span
         class="font-semibold text-blue-600 dark:text-blue-400">AI-curated</span
@@ -44,6 +44,7 @@
     <div class="space-y-4">
       <Button
         on:click={() => goto("/plan")}
+        on:mouseenter={() => preloadData("/plan")}
         className="text-lg px-10 py-4 shadow-xl shadow-blue-500/30"
       >
         Start Your Journey ✨
@@ -73,6 +74,7 @@
   }
   .animate-blob {
     animation: blob 7s infinite;
+    will-change: transform;
   }
   .animation-delay-2000 {
     animation-delay: 2s;

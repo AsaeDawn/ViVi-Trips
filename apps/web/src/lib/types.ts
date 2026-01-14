@@ -8,16 +8,22 @@ tripitinerary
 RegenerationOptions
 */
 
-// Currency Types
-export type CurrencyCode = 'INR' | 'USD' | 'JPY' | 'MYR'
+/**
+ * Supported currency codes for budget estimation.
+ */
+export type CurrencyCode = 'INR' | 'USD' | 'JPY' | 'MYR';
 
-// Location Details
+/**
+ * Represents a geographic location with city and country.
+ */
 export interface Location {
     city: string;
     country: string;
 }
 
-// User input (pre-AI)
+/**
+ * User inputs required to generate a trip itinerary.
+ */
 export interface TripCreationInput {
     destination: Location;
 
@@ -25,11 +31,17 @@ export interface TripCreationInput {
     endDate: string; // ISO date string
 
     numberOfPeople: number;
-    budget: number; // user-provided total budget
+    budget: string; // user-provided budget range (e.g. "50-100")
     currency: CurrencyCode;
+
+    // Additional optional fields used in the form
+    pace?: string;
+    activities?: string[];
 }
 
-// Activity
+/**
+ * Categories for itinerary activities.
+ */
 export type ActivityCategory =
     | 'food'
     | 'sightseeing'
@@ -37,7 +49,10 @@ export type ActivityCategory =
     | 'experience'
     | 'free-time';
 
-export interface Activity{
+/**
+ * A single activity within a daily plan.
+ */
+export interface Activity {
     id: string; // UUID
     title: string;
     description?: string;
@@ -45,16 +60,20 @@ export interface Activity{
     estimatedCost?: number; // per activity, per person
 }
 
-// Day Planner
-export interface DayPlan{
+/**
+ * A detailed plan for a single day of the trip.
+ */
+export interface DayPlan {
     dayNumber: number;
     summary?: string;
     activities: Activity[];
     dailyBudgetEstimate?: number; // per day, total (all people)
 }
 
-// TripItinerary - Ai Output
-export interface TripItinerary{
+/**
+ * The complete AI-generated itinerary.
+ */
+export interface TripItinerary {
     id: string; // UUID
 
     destination: Location;
@@ -75,6 +94,20 @@ export interface TripItinerary{
 
 }
 
+/**
+ * Composite type used in the frontend representing a full trip state.
+ */
+export interface Trip {
+    id: string;
+    userId?: string;
+    input: TripCreationInput;
+    itinerary?: TripItinerary;
+    createdAt: string;
+}
+
+/**
+ * Options for regenerating a specific day of the itinerary.
+ */
 export interface RegenerationOptions {
     itineraryId: string;
     dayNumber: number;

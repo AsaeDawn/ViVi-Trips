@@ -8,6 +8,10 @@ const initial: Theme =
 
 export const theme = writable<Theme>(initial);
 
+/**
+ * Subscribe to the theme store to persist values to localStorage and update the DOM.
+ * This runs only in the browser to prevent SSR mismatches.
+ */
 theme.subscribe((value) => {
     if (!browser) return;
     localStorage.setItem('theme', value);
