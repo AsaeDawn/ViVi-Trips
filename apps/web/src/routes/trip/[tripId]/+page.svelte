@@ -35,24 +35,35 @@
   }
 </script>
 
-<div
-  class="min-h-screen bg-gray-50 dark:bg-gray-900 transition-colors duration-500 flex flex-col"
->
+<div class="min-h-screen transition-colors duration-500 flex flex-col">
   <header
-    class="flex justify-between items-center bg-white/80 dark:bg-black/50 backdrop-blur-md p-4 sticky top-0 z-20 border-b border-gray-100 dark:border-white/10"
+    class="flex justify-between items-center bg-white/40 dark:bg-black/40 backdrop-blur-md dark:backdrop-blur-xl py-2 px-4 sticky top-0 z-20 border-b border-gray-100 dark:border-white/10"
   >
     <button
-      class="text-xl font-display font-bold text-gray-900 dark:text-white cursor-pointer bg-transparent border-none p-0"
+      class="cursor-pointer bg-transparent border-none p-0 flex items-center"
       on:click={() => goto("/")}
     >
-      ViVi Trips
+      <img
+        src="/landing/logo.png"
+        alt="ViVi Trips"
+        class="h-10 md:h-12 w-auto"
+      />
     </button>
-    <div class="flex items-center gap-4">
+    <div class="flex items-center gap-2 md:gap-4">
       <Button
         variant="secondary"
-        className="py-2! px-4! text-sm"
-        on:click={() => goto("/plan")}>New Trip</Button
+        className="px-4 py-2 text-sm"
+        on:click={() => goto("/trips")}
       >
+        Trips
+      </Button>
+      <Button
+        variant="secondary"
+        className="px-4 py-2 text-sm"
+        on:click={() => goto("/plan")}
+      >
+        Plan New
+      </Button>
       <ThemeToggle />
     </div>
   </header>
@@ -63,7 +74,7 @@
         <div
           class="w-12 h-12 border-4 border-blue-200 dark:border-blue-900 border-t-blue-600 dark:border-t-blue-400 rounded-full animate-spin"
         ></div>
-        <p class="text-gray-500 dark:text-gray-400 font-medium">
+        <p class="text-gray-500 dark:text-white/80 dark:italic font-medium">
           Loading itinerary...
         </p>
       </div>
@@ -75,7 +86,7 @@
         >
           Trip not found
         </h2>
-        <p class="text-gray-500 dark:text-gray-400 mb-8">
+        <p class="text-gray-500 dark:text-white/80 dark:italic mb-8">
           It seems this itinerary has flown away.
         </p>
         <Button on:click={() => goto("/plan")}>Plan a new trip</Button>
@@ -97,11 +108,14 @@
           <h1
             class="text-3xl md:text-6xl font-display font-bold mb-6 text-gray-900 dark:text-white tracking-tight"
           >
-            {trip.input.destination.city || trip.input.destination}
+            {trip.itinerary?.destination?.city ||
+              trip.input.destination?.city ||
+              trip.input.destination?.mainName ||
+              trip.input.destination}
           </h1>
 
           <div
-            class="flex flex-wrap justify-center gap-4 md:gap-8 text-gray-600 dark:text-gray-300 font-medium"
+            class="flex flex-wrap justify-center gap-4 md:gap-8 text-gray-600 dark:text-white/90 dark:italic font-medium"
           >
             <div
               class="flex items-center gap-2 bg-white dark:bg-white/10 px-4 py-2 rounded-full shadow-sm border border-gray-100 dark:border-white/5"
@@ -136,7 +150,7 @@
 
           {#each trip.itinerary.days as day, i}
             <div class="relative">
-              <DayCard {day} />
+              <DayCard {day} baseDate={trip.input.startDate} />
             </div>
           {/each}
         </div>

@@ -4,6 +4,7 @@
   import { fade, fly } from "svelte/transition";
   import Button from "$lib/components/ui/Button.svelte";
   import TextField from "$lib/components/form/TextField.svelte";
+  import LocationField from "$lib/components/form/LocationField.svelte";
   import DateField from "$lib/components/form/DateField.svelte";
   import ToggleGroup from "$lib/components/form/ToggleGroup.svelte";
 
@@ -20,6 +21,7 @@
   let pace = "";
   let numberOfPeople = 1;
   let dateError = "";
+  let selectedLocation: any = null;
 
   // --- Validation ---
   $: {
@@ -69,7 +71,7 @@
 
   async function submitPlan() {
     const payload = {
-      destination,
+      destination: selectedLocation || destination,
       startDate: travelStart,
       endDate: travelEnd,
       activities,
@@ -94,18 +96,29 @@
   }
 </script>
 
-<div
-  class="min-h-screen bg-gray-50 dark:bg-gray-900 transition-colors duration-500 flex flex-col"
->
-  <header class="p-6 flex justify-between items-center">
+<div class="min-h-screen transition-colors duration-500 flex flex-col">
+  <header
+    class="py-3 px-6 flex justify-between items-center bg-white/40 dark:bg-black/40 backdrop-blur-md border-b border-white/10"
+  >
     <button
-      class="text-xl font-display font-bold text-gray-900 dark:text-white cursor-pointer bg-transparent border-none p-0"
+      class="cursor-pointer bg-transparent border-none p-0 flex items-center"
       on:click={() => goto("/")}
       on:keydown={(e) => e.key === "Enter" && goto("/")}
     >
-      ViVi Trips
+      <img
+        src="/landing/logo.png"
+        alt="ViVi Trips"
+        class="h-10 md:h-12 w-auto"
+      />
     </button>
-    <ThemeToggle />
+    <div class="flex items-center gap-4">
+      <Button
+        variant="secondary"
+        className="px-6 py-2"
+        on:click={() => goto("/trips")}>Trips</Button
+      >
+      <ThemeToggle />
+    </div>
   </header>
 
   <main class="flex-1 flex items-center justify-center p-4">
@@ -142,10 +155,11 @@
               >
                 Where to? 🌍
               </h2>
-              <TextField
+              <LocationField
                 label="Destination"
                 placeholder="e.g. Kyoto, Paris..."
                 bind:value={destination}
+                bind:selectedLocation
               />
             {:else if step === 1}
               <h2
@@ -224,7 +238,7 @@
               {#if step < TOTAL_STEPS - 1}
                 <Button
                   on:click={next}
-                  disabled={(step === 0 && !destination) ||
+                  disabled={(step === 0 && !selectedLocation) ||
                     (step === 1 && !travelStart) ||
                     (step === 2 && (!travelEnd || !!dateError)) ||
                     (step === 3 && activities.length === 0) ||

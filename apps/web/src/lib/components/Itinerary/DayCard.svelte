@@ -3,6 +3,21 @@
     import ActivityItem from "./ActivityItem.svelte";
 
     export let day: AIDay;
+    export let baseDate: string | undefined = undefined;
+
+    $: formattedDayDate = baseDate
+        ? getFormattedDayDate(baseDate, day.dayNumber)
+        : "";
+
+    function getFormattedDayDate(base: string, dayNum: number) {
+        const date = new Date(base);
+        date.setDate(date.getDate() + (dayNum - 1));
+        return date.toLocaleDateString(undefined, {
+            weekday: "long",
+            month: "short",
+            day: "numeric",
+        });
+    }
 </script>
 
 <div
@@ -14,15 +29,24 @@
     ></div>
 
     <div class="mb-4">
-        <h3 class="text-xl font-bold text-gray-900 dark:text-white">
-            Day {day.dayNumber}
-        </h3>
+        <div class="flex flex-col md:flex-row md:items-baseline md:gap-3">
+            <h3 class="text-xl font-bold text-gray-900 dark:text-white">
+                Day {day.dayNumber}
+            </h3>
+            {#if formattedDayDate}
+                <span
+                    class="text-sm font-medium text-blue-600 dark:text-blue-400"
+                >
+                    {formattedDayDate}
+                </span>
+            {/if}
+        </div>
         {#if day.summary}
-            <p class="text-gray-600 dark:text-gray-400 mt-1 italic">
+            <p class="text-gray-600 dark:text-white/80 dark:italic mt-1 italic">
                 {day.summary}
             </p>
         {/if}
-        <div class="text-sm text-gray-500 dark:text-gray-500 mt-1">
+        <div class="text-sm text-gray-500 dark:text-white/70 dark:italic mt-1">
             Estimated Daily Budget: {day.dailyBudget}
         </div>
     </div>

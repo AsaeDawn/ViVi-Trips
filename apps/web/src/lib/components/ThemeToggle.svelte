@@ -11,10 +11,10 @@
 
 <button
   on:click={toggle}
-  class="p-2.5 rounded-full
-         bg-white/80 dark:bg-black/50 backdrop-blur-md
-         border border-gray-200 dark:border-white/10
-         shadow-sm hover:scale-110 active:scale-95
+  class="w-11 h-11 flex items-center justify-center rounded-full
+         bg-white/40 dark:bg-black/40 backdrop-blur-md
+         border border-white/20 dark:border-white/10
+         shadow-lg hover:scale-110 active:scale-95
          transition-all duration-300 group
          hover:shadow-blue-500/20 {className}"
   aria-label="Toggle Theme"

@@ -1,5 +1,6 @@
 <script lang="ts">
   import "../app.css";
+  import { theme } from "$lib/stores/theme";
 </script>
 
 <svelte:head>
@@ -14,5 +15,20 @@
     rel="stylesheet"
   />
 </svelte:head>
+
+<div
+  class="fixed inset-0 z-[-1] pointer-events-none transition-opacity duration-1000"
+>
+  {#if $theme === "dark"}
+    <img src="/landing/dark_bg.jpg" alt="" class="w-full h-full object-cover" />
+  {:else}
+    <img
+      src="/landing/light_bg.jpg"
+      alt=""
+      class="w-full h-full object-cover"
+    />
+  {/if}
+  <div class="absolute inset-0 bg-white/10 dark:bg-black/20"></div>
+</div>
 
 <slot />

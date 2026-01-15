@@ -30,3 +30,7 @@ export function updateTrip(id: string, data: Partial<Trip>) {
   if (!trip) return;
   trips.set(id, { ...trip, ...data });
 }
+
+export function getAllTrips() {
+  return Array.from(trips.values());
+}

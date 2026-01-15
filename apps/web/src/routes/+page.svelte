@@ -1,37 +1,67 @@
 <script lang="ts">
+  import { theme } from "$lib/stores/theme";
+  import { onMount } from "svelte";
+  import { fade } from "svelte/transition";
   import { goto, preloadData } from "$app/navigation";
   import ThemeToggle from "$lib/components/ThemeToggle.svelte";
   import Button from "$lib/components/ui/Button.svelte";
+
+  let showSplash = true;
+
+  onMount(() => {
+    const timer = setTimeout(() => {
+      showSplash = false;
+    }, 2000);
+    return () => clearTimeout(timer);
+  });
 </script>
 
+{#if showSplash}
+  <div
+    out:fade={{ duration: 1000 }}
+    class="fixed inset-0 z-100 flex items-center justify-center bg-white dark:bg-gray-900"
+  >
+    <img
+      src={$theme === "dark"
+        ? "/landing/dark_loading.jpg"
+        : "/landing/light_loading.jpg"}
+      alt="ViVi Trips"
+      class="w-full h-full object-cover animate-scale-in"
+    />
+  </div>
+{/if}
+
 <div
-  class="relative min-h-screen overflow-hidden flex flex-col items-center justify-center p-6 bg-gray-50 dark:bg-gray-900 transition-colors duration-500"
+  class="relative min-h-screen overflow-hidden flex flex-col items-center justify-center p-6 transition-colors duration-500"
 >
-  <!-- Dynamic Background Gradient -->
-  <div
-    class="absolute inset-0 z-0 bg-gradient-to-br from-blue-100/50 via-purple-50/50 to-orange-50/50 dark:from-blue-900/20 dark:via-purple-900/20 dark:to-orange-900/20 animate-gradient-slow pointer-events-none"
-  ></div>
-
-  <!-- Decorative Blobs -->
-  <div
-    class="absolute top-[-10%] right-[-5%] w-96 h-96 bg-blue-300/40 dark:bg-blue-600/20 rounded-full mix-blend-multiply dark:mix-blend-screen filter blur-3xl opacity-30 animate-blob"
-  ></div>
-  <div
-    class="absolute bottom-[-10%] left-[-5%] w-96 h-96 bg-purple-300/40 dark:bg-purple-600/20 rounded-full mix-blend-multiply dark:mix-blend-screen filter blur-3xl opacity-30 animate-blob animation-delay-2000"
-  ></div>
-
-  <header class="absolute top-0 w-full p-6 flex justify-end">
-    <ThemeToggle />
+  <header
+    class="absolute top-0 w-full py-3 px-6 flex justify-between items-center z-50"
+  >
+    <img
+      src="/landing/logo.png"
+      alt="ViVi Trips Logo"
+      class="h-12 md:h-16 w-auto object-contain"
+    />
+    <div class="flex items-center gap-4">
+      <Button
+        variant="secondary"
+        className="px-6 py-2"
+        on:click={() => goto("/trips")}>Trips</Button
+      >
+      <ThemeToggle />
+    </div>
   </header>
 
   <main
-    class="text-center max-w-2xl glass-card p-8 md:p-12 rounded-3xl border border-white/50 dark:border-white/5 shadow-2xl relative z-10 mx-4 md:mx-auto"
+    class="text-center max-w-2xl glass-card p-8 md:p-12 rounded-3xl border border-white/50 dark:border-white/5 shadow-2xl relative z-10 mx-4 md:mx-auto backdrop-blur-md"
   >
-    <h1
-      class="text-4xl md:text-7xl font-bold mb-6 bg-clip-text text-transparent bg-gradient-to-r from-blue-600 to-purple-600 dark:from-blue-400 dark:to-purple-400 font-display"
-    >
-      ViVi Trips
-    </h1>
+    <div class="flex justify-center mb-8">
+      <img
+        src="/landing/logo.png"
+        alt="ViVi Trips"
+        class="h-28 md:h-48 w-auto drop-shadow-2xl"
+      />
+    </div>
 
     <p
       class="text-lg md:text-2xl text-gray-700 dark:text-gray-300 mb-8 leading-relaxed font-light"
@@ -78,5 +108,18 @@
   }
   .animation-delay-2000 {
     animation-delay: 2s;
+  }
+  @keyframes scale-in {
+    0% {
+      transform: scale(0.9);
+      opacity: 0;
+    }
+    100% {
+      transform: scale(1);
+      opacity: 1;
+    }
+  }
+  .animate-scale-in {
+    animation: scale-in 1.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
   }
 </style>
