@@ -11,7 +11,7 @@
         primary:
             "bg-blue-600 dark:bg-blue-500 text-white hover:bg-blue-700 dark:hover:bg-blue-600 hover:shadow-lg hover:-translate-y-0.5 shadow-blue-500/20",
         secondary:
-            "bg-white dark:bg-white/10 text-gray-900 dark:text-white border border-gray-200 dark:border-white/10 hover:bg-gray-50 dark:hover:bg-white/20 hover:border-gray-300",
+            "bg-white/20 dark:bg-white/10 text-gray-900 dark:text-white border border-gray-200 dark:border-white/10 hover:bg-white/30 dark:hover:bg-white/20 hover:border-gray-300 backdrop-blur-md",
     };
 </script>
 
