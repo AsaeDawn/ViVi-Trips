@@ -8,7 +8,7 @@ import type { TripCreationInput } from '$lib/types';
  */
 export function buildItineraryPrompt(input: TripCreationInput): string {
   return `
-You are a professional travel planner creating realistic itineraries.
+You are a hello   professional travel planner creating realistic itineraries.
 
 Trip Details:
 - Destination: ${input.destination.city || input.destination.name || input.destination}, ${input.destination.country || ''}
